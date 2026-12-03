@@ -1,14 +1,12 @@
-# Future ideas — Activity 4
+# Project backlog — Activity 4
 
-These ideas are **not built yet**. Priorities are suggestions; the team must agree on scope, time, and cost.
-
-| Priority | Idea | What success would look like |
+| Priority | Item | Status |
 | --- | --- | --- |
-| High | Store the API key outside the code | No saved key in Git; clear setup message if missing |
-| High | Run tests on GitHub PRs | Automated tests run before merging |
-| Medium | Save routes | Save and reopen a route summary |
-| Medium | Add a graphical interface | Choose locations, vehicle, and units without terminal prompts |
-| Medium | Show a map | Display the route and start/end points |
-| Low | Add traffic information | Show traffic only if a supported API can provide it |
+| High | Store the API key outside the code | Implemented before Activity 4: environment or ignored `.env` |
+| High | Run tests on GitHub PRs | Activity 4 workflow configured; GitHub execution pending |
+| Medium | Save routes | Activity 4 implementation; 10 storage tests passed; desktop verification pending |
+| Medium | Add a graphical interface | Implemented in Activity 3 |
+| Medium | Show a map | Implemented in Activity 3 |
+| Low | Add traffic information | Deferred: requires a suitable supported service |
 
-Check API support, costs, and permissions before planning maps or traffic. Choose items and assign owners during Activity 4.
+Activity 4 focuses on saved routes, automated regression tests, and conditional delivery of a tested source ZIP. No paid traffic service is introduced.

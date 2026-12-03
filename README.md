@@ -95,3 +95,13 @@ These tests use sample API replies, not live requests. See the test record for l
 - [Required work](docs/RUBRIC.md)
 - [Future ideas](docs/BACKLOG.md)
 - [Presentation script](docs/PRESENTATION.md)
+
+## Activity 4: Saved routes and automated delivery
+
+In the desktop GUI, calculate a route and click **Save** next to **Copy**. Open **Saved** in the header to view a stored trip summary, including its saved time (UTC). **Reuse locations** restores the start, destination, vehicle, and units; click **Find route** to request a current estimate. **Delete** removes only the selected record after confirmation. Saved summaries are historical, not live traffic or offline maps.
+
+Records are stored locally in `~/.quatro-kantos/saved_routes.json`, outside the Git repository. They may contain personal locations; do not upload or share this file. No API key is stored in the saved record. Existing routing and terminal behavior remain unchanged.
+
+The workflow `.github/workflows/ci-cd.yml` runs on pushes and pull requests, installs dependencies, compiles the application, and executes the complete `unittest` suite. Successful pushes also create a downloadable source ZIP artifact; a failing test blocks the packaging job. This is artifact delivery, not deployment to a hosted server. No live API credentials are needed for the automated tests.
+
+See [Activity 4 verification](docs/ACTIVITY4.md) for test results and the live acceptance checklist.
