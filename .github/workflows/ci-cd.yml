@@ -1,0 +1,34 @@
+name: Route Planner CI/CD
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Compile application
+        run: python -m py_compile mapquest.py mapquest_gui.py routing_service.py saved_routes.py
+      - name: Run automated regression tests
+        run: python -m unittest discover -s tests -v
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package tested source
+        run: git archive --format=zip --output=route-planner.zip HEAD
+      - name: Publish downloadable application artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: route-planner
+          path: route-planner.zip
+          if-no-files-found: error

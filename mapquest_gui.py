@@ -2,6 +2,7 @@
 
 import queue
 import threading
+from tkinter import messagebox
 from datetime import datetime, timedelta
 
 import customtkinter as ctk
@@ -9,6 +10,7 @@ import tkintermapview
 from PIL import Image, ImageTk
 
 import routing_service as service
+from saved_routes import SavedRoutes, SavedRouteError
 from routing_service import (
     Location, RoutingError, format_distance, format_duration, format_trip,
     get_route_details, reverse_geocode, search_locations,
@@ -324,6 +326,7 @@ class RoutePlannerApp(ctk.CTk):
 
         self.tasks = TaskRunner(self)
         self.route = None
+        self.saved_routes = SavedRoutes()
         self.route_endpoints = None
         self.route_paths = []
         self.highlight_path = None
@@ -367,6 +370,9 @@ class RoutePlannerApp(ctk.CTk):
             hover_color=HOVER, text_color=TEXT, font=ctk.CTkFont(family="Segoe UI Symbol", size=16),
             command=self.toggle_theme)
         self.theme_button.grid(row=0, column=2, rowspan=2)
+        ctk.CTkButton(header, text="Saved", width=56, height=28, font=font(11, "bold"),
+                      fg_color=SURFACE_ALT, hover_color=HOVER, text_color=TEXT,
+                      command=self.open_saved_routes).grid(row=0, column=3, rowspan=2, padx=(5, 0))
 
         # Trip options
         options = ctk.CTkFrame(sidebar, fg_color="transparent")
@@ -440,6 +446,11 @@ class RoutePlannerApp(ctk.CTk):
             fg_color="transparent", hover_color=HOVER, text_color=PRIMARY, state="disabled",
             command=self.copy_directions)
         self.copy_button.grid(row=0, column=1)
+        self.save_button = ctk.CTkButton(head, text="Save", width=56, height=24,
+                                         corner_radius=6, font=font(11, "bold"),
+                                         fg_color="transparent", hover_color=HOVER, text_color=PRIMARY,
+                                         state="disabled", command=self.save_current_route)
+        self.save_button.grid(row=0, column=2)
         self.directions = DirectionsList(directions, self.focus_step)
         self.directions.grid(row=1, column=0, sticky="nsew")
         self.empty_state = ctk.CTkLabel(
@@ -712,6 +723,7 @@ class RoutePlannerApp(ctk.CTk):
         self.directions.clear()
         self.empty_state.grid()
         self.copy_button.configure(state="disabled")
+        self.save_button.configure(state="disabled")
         self.directions_title.configure(text="DIRECTIONS")
         for tile in (self.distance_tile, self.time_tile, self.arrival_tile):
             tile.set("—")
@@ -778,6 +790,96 @@ class RoutePlannerApp(ctk.CTk):
         self.directions.show(self.route, unit)
         self.directions_title.configure(text=f"DIRECTIONS  ·  {len(self.route.steps)} STEPS")
         self.copy_button.configure(state="normal")
+        self.save_button.configure(state="normal")
+
+    def save_current_route(self):
+        if not self.route or self.route_vehicle != MODES[self.mode.get()]:
+            self.show_error("Calculate the current route before saving.")
+            return
+        try:
+            self.saved_routes.save(*self.route_endpoints, self.route_vehicle,
+                                   UNITS[self.unit.get()], self.route)
+        except SavedRouteError as error:
+            self.show_error(str(error))
+            return
+        self.set_status("Route saved locally. Open Saved to view it again.")
+
+    def open_saved_routes(self):
+        try:
+            records = self.saved_routes.list()
+        except SavedRouteError as error:
+            self.show_error(str(error))
+            return
+        window = ctk.CTkToplevel(self)
+        window.title("Saved routes")
+        window.geometry("650x500")
+        window.transient(self)
+        window.grab_set()
+        window.grid_columnconfigure(0, weight=1)
+        window.grid_rowconfigure(2, weight=1)
+        ctk.CTkLabel(window, text="Saved routes • stored summaries, not live estimates",
+                     font=font(15, "bold")).grid(row=0, column=0, padx=16, pady=12, sticky="w")
+        choices = ctk.CTkOptionMenu(window, values=["No saved routes"])
+        choices.grid(row=1, column=0, padx=16, pady=4, sticky="ew")
+        summary = ctk.CTkTextbox(window, wrap="word", font=font(12))
+        summary.grid(row=2, column=0, padx=16, pady=8, sticky="nsew")
+        actions = ctk.CTkFrame(window, fg_color="transparent")
+        actions.grid(row=3, column=0, padx=16, pady=12, sticky="ew")
+        selected = {}
+
+        def show(choice):
+            selected['record'] = lookup.get(choice)
+            record = selected['record']
+            summary.configure(state="normal")
+            summary.delete("1.0", "end")
+            summary.insert("1.0", ("Saved (UTC): " + record['saved_at'] + "\n\n" + record['summary'])
+                           if record else "Calculate a route and click Save to add it here.")
+            summary.configure(state="disabled")
+            for button in (load_button, delete_button):
+                button.configure(state="normal" if record else "disabled")
+
+        def refresh():
+            lookup.clear()
+            lookup.update({f"{i+1}. {r['origin']['name']} → {r['destination']['name']} ({r['vehicle']})": r
+                           for i, r in enumerate(records)})
+            values = list(lookup) or ["No saved routes"]
+            choices.configure(values=values, command=show)
+            choices.set(values[0])
+            show(values[0])
+
+        def load():
+            record = selected.get('record')
+            if record is None:
+                return
+            origin, destination = self.saved_routes.endpoints(record)
+            window.destroy()
+            self.clear_all()
+            self.mode.set(next(label for label, value in MODES.items() if value == record['vehicle']))
+            self.unit.set(next(label for label, value in UNITS.items() if value == record['unit']))
+            self.origin.select(origin)
+            self.destination.select(destination)
+            self.set_status("Saved locations restored. Click Find route for a fresh estimate.")
+
+        def delete():
+            record = selected.get('record')
+            if record is None or not messagebox.askyesno("Delete route", "Delete this saved route?", parent=window):
+                return
+            try:
+                self.saved_routes.delete(record['id'])
+                records[:] = self.saved_routes.list()
+            except SavedRouteError as error:
+                messagebox.showerror("Saved routes", str(error), parent=window)
+                return
+            refresh()
+
+        lookup = {}
+        load_button = ctk.CTkButton(actions, text="Reuse locations", command=load)
+        load_button.pack(side="left", padx=(0, 8))
+        delete_button = ctk.CTkButton(actions, text="Delete", command=delete,
+                                     fg_color=DANGER[0], hover_color="#B91C1C")
+        delete_button.pack(side="left")
+        ctk.CTkButton(actions, text="Close", command=window.destroy).pack(side="right")
+        refresh()
 
     def copy_directions(self):
         if not self.route:

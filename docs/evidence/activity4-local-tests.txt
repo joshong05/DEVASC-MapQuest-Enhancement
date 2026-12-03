@@ -1,0 +1,42 @@
+test_blank_locations_reprompt (test_mapquest.MapQuestTests.test_blank_locations_reprompt) ... ok
+test_exact_conversion_factor (test_mapquest.MapQuestTests.test_exact_conversion_factor) ... ok
+test_geocoding_failures_do_not_request_routes (test_mapquest.MapQuestTests.test_geocoding_failures_do_not_request_routes) ... ok
+test_invalid_route_responses (test_mapquest.MapQuestTests.test_invalid_route_responses) ... ok
+test_invalid_selections_make_no_requests (test_mapquest.MapQuestTests.test_invalid_selections_make_no_requests) ... ok
+test_quit_at_each_prompt (test_mapquest.MapQuestTests.test_quit_at_each_prompt) ... ok
+test_recovery_and_unit_change_after_error (test_mapquest.MapQuestTests.test_recovery_and_unit_change_after_error) ... ok
+test_unit_selection_and_vehicle_profiles (test_mapquest.MapQuestTests.test_unit_selection_and_vehicle_profiles) ... ok
+test_no_key_uses_openstreetmap_directly (test_routing_service.OpenStreetMapFallbackTests.test_no_key_uses_openstreetmap_directly) ... ok
+test_rejected_key_does_not_fall_back (test_routing_service.OpenStreetMapFallbackTests.test_rejected_key_does_not_fall_back) ... ok
+test_unreachable_graphhopper_falls_back_to_openstreetmap (test_routing_service.OpenStreetMapFallbackTests.test_unreachable_graphhopper_falls_back_to_openstreetmap) ... ok
+test_bad_match_is_skipped_and_search_is_biased (test_routing_service.RoutingServiceTests.test_bad_match_is_skipped_and_search_is_biased) ... ok
+test_exact_miles_and_route_validation (test_routing_service.RoutingServiceTests.test_exact_miles_and_route_validation) ... ok
+test_gui_formatters (test_routing_service.RoutingServiceTests.test_gui_formatters) ... ok
+test_key_can_come_from_env_file (test_routing_service.RoutingServiceTests.test_key_can_come_from_env_file) ... ok
+test_missing_key_stops_before_request (test_routing_service.RoutingServiceTests.test_missing_key_stops_before_request) ... ok
+test_multiple_matches_include_names_and_coordinates (test_routing_service.RoutingServiceTests.test_multiple_matches_include_names_and_coordinates) ... ok
+test_no_matches_and_bad_location_data (test_routing_service.RoutingServiceTests.test_no_matches_and_bad_location_data) ... ok
+test_route_details_include_map_geometry (test_routing_service.RoutingServiceTests.test_route_details_include_map_geometry) ... ok
+test_route_without_geometry_falls_back_to_endpoints (test_routing_service.RoutingServiceTests.test_route_without_geometry_falls_back_to_endpoints) ... ok
+test_terminal_requires_selection_and_confirmation (test_routing_service.RoutingServiceTests.test_terminal_requires_selection_and_confirmation) ... ok
+test_terminal_research_and_quit (test_routing_service.RoutingServiceTests.test_terminal_research_and_quit) ... ok
+test_delete_only_selected_route (test_saved_routes.SavedRoutesTests.test_delete_only_selected_route) ... ok
+test_failed_atomic_write_preserves_old_data (test_saved_routes.SavedRoutesTests.test_failed_atomic_write_preserves_old_data) ... ok
+test_invalid_coordinates_rejected (test_saved_routes.SavedRoutesTests.test_invalid_coordinates_rejected) ... ok
+test_invalid_json_preserved (test_saved_routes.SavedRoutesTests.test_invalid_json_preserved) ... ok
+test_invalid_unit_rejected (test_saved_routes.SavedRoutesTests.test_invalid_unit_rejected) ... ok
+test_miles_summary (test_saved_routes.SavedRoutesTests.test_miles_summary) ... ok
+test_missing_file_is_empty (test_saved_routes.SavedRoutesTests.test_missing_file_is_empty) ... ok
+test_multiple_routes_unique_and_newest_first (test_saved_routes.SavedRoutesTests.test_multiple_routes_unique_and_newest_first) ... ok
+test_save_and_reopen_persists_summary_and_settings (test_saved_routes.SavedRoutesTests.test_save_and_reopen_persists_summary_and_settings) ... ok
+test_unknown_delete_preserves_file (test_saved_routes.SavedRoutesTests.test_unknown_delete_preserves_file) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.213s
+
+OK
+Select the correct location:
+1. Wrong (1.00000, 2.00000)
+Select the correct location:
+1. Right (3.00000, 4.00000)
+Selected: Right (3.00000, 4.00000)

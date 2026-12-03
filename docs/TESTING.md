@@ -78,3 +78,7 @@ Pass / Fail / Blocked:
 Screenshot or log:
 Follow-up:
 ```
+
+## Activity 4
+
+See [Activity 4 verification](ACTIVITY4.md) for the 32-test regression result and pending desktop/GitHub acceptance checks.
